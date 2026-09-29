@@ -19,11 +19,11 @@ import httpx
 from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCAL = ROOT / '.local' / 'policy-review'
+LOCAL = ROOT / '.local' / 'policy-review-en-20260929'
 BASE = 'https://sozdatel3.github.io/Julia-new-mails'
 SENDER = 'julia@juliabarinova.com'
 RECIPIENT = 'kachan333.333@gmail.com'
-SUBJECT = '[ТЕСТ] Юлия Баринова: приглашение на ревью вашего полиса'
+SUBJECT = '[TEST] Julia Barinova: Your Policy Review'
 ATTACHMENTS = (
     'Beneficiary Information Workbook.pdf',
     'National Life Group Claims FAQ.pdf',
@@ -89,14 +89,14 @@ def content(name):
     name = re.sub(r'[\x00-\x1f\x7f]', '', name).strip()[:80]
     if any(c in name for c in '{}<>*|'):
         raise ValueError('Invalid recipient name')
-    greeting = 'Дорогой ' + name + ',' if name else 'Здравствуйте!'
-    english_url = BASE + '/en/policy-review.html'
+    greeting = 'Dear ' + name + ',' if name else 'Hello,'
+    russian_url = BASE + '/ru/policy-review.html'
     if name:
-        english_url += '?' + urlencode({'fname': name})
+        russian_url += '?' + urlencode({'fname': name})
     substitutions = {
         'greeting_html': html.escape(greeting),
         'greeting_plain': greeting,
-        'english_url': english_url,
+        'russian_url': russian_url,
     }
     template = (ROOT / 'emails/policy-review.html').read_text(encoding='utf-8')
     parser = PlainText()
@@ -117,7 +117,15 @@ def prepare(client, name):
     for key, value in substitutions.items():
         plaintext = plaintext.replace('{{' + key + '}}', value)
     (LOCAL / 'preview.txt').write_text(plaintext, encoding='utf-8')
-    public = template.replace('{{greeting_html}}', 'Здравствуйте!').replace(
+    english = template.replace('{{greeting_html}}', 'Hello,').replace(
+        '{{russian_url}}', BASE + '/ru/policy-review.html')
+    english = english.replace(
+        'I am also attaching several helpful materials on insurance and financial planning.',
+        'The email also includes several helpful materials on insurance and financial planning as attachments.')
+    english = english.replace('</body>', '  <script src="../assets/policy-review-name.js"></script>\n</body>')
+    (ROOT / 'en/policy-review.html').write_text(english, encoding='utf-8')
+    russian_template = (ROOT / 'emails/policy-review-ru.html').read_text(encoding='utf-8')
+    public = russian_template.replace('{{greeting_html}}', 'Здравствуйте!').replace(
         '{{english_url}}', BASE + '/en/policy-review.html')
     public = public.replace(
         'Я также прикладываю несколько полезных материалов по страхованию и финансовому планированию.',
@@ -199,8 +207,8 @@ def send(client, name):
         'subject': SUBJECT, 'from_email': SENDER, 'from_name': 'Julia Barinova, MBA',
         'reply_to': SENDER, 'reply_to_name': 'Julia Barinova, MBA',
         'body': {'html': template, 'plaintext': plaintext}, 'attachments': attachments,
-        'template_engine': 'simple', 'global_language': 'ru', 'skip_unsubscribe': 0,
-        'tags': ['julia-policy-review-test'], 'idempotence_key': idempotence_key,
+        'template_engine': 'simple', 'global_language': 'en', 'skip_unsubscribe': 0,
+        'tags': ['julia-policy-review-en-test'], 'idempotence_key': idempotence_key,
     }}
     if len(json.dumps(payload).encode()) >= 10_000_000:
         raise RuntimeError('Payload exceeds UniSender size limit')
