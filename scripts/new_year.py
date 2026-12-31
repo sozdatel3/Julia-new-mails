@@ -57,12 +57,13 @@ RU = """Мои дорогие!
 
 
 def render(language):
+    author = 'Julia Barinova'
     if language == 'en':
-        letter, author, other, button = EN, 'Julia Barinova', 'ru', 'Читать на русском'
-        alt = 'Happy New Year 2027! Julia Barinova in New York City.'
+        letter, other, button = EN, 'ru', 'Читать на русском'
+        alt = f'Happy New Year 2027! {author} in New York City.'
     else:
-        letter, author, other, button = RU, 'Юлия Баринова', 'en', 'Read in English'
-        alt = 'С Новым 2027 годом! Юлия Баринова в Нью-Йорке.'
+        letter, other, button = RU, 'en', 'Read in English'
+        alt = f'С Новым 2027 годом! {author} в Нью-Йорке.'
     greeting, *paragraphs, wish, hugs, signature = map(escape, letter.split('\n\n'))
     body = '\n          '.join(f'<p style="margin:0 0 19px;">{p}</p>' for p in paragraphs)
     return f"""<!DOCTYPE html>
