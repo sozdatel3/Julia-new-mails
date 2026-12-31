@@ -7,7 +7,7 @@ BASE = 'https://sozdatel3.github.io/Julia-new-mails'
 SLUG = 'new-year-2027'
 CARD = 'assets/julia-new-year-2027.jpg'
 
-EN = """My dear friends,
+EN = """Dear Clients and Friends,
 
 From the bottom of my heart, I wish you good health, happiness, love, prosperity, and confidence in the future. And for all of us, I wish for peace on Earth!
 
@@ -31,7 +31,7 @@ With warm hugs from cold New York City! ❤️
 
 Yours, Julia"""
 
-RU = """Мои дорогие!
+RU = """Дорогие клиенты и друзья,
 
 От всей души желаю вам здоровья, счастья, любви, процветания и уверенности в завтрашнем дне. И всем нам — мирного неба над всей планетой!
 
